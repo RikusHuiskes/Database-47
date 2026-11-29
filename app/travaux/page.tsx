@@ -2,6 +2,7 @@ import Image from 'next/image';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { LOCALE_COOKIE, localeFrom } from '../../lib/i18n';
+import { SITE_ORIGIN } from '../../lib/site-sharing';
 import { travauxCopy } from '../../lib/travaux-copy';
 import { ADVERTISING_SELLER } from '../../lib/mollie';
 import { travauxCommunes, travauxEnabled } from '../../lib/travaux-server';
@@ -11,9 +12,29 @@ import styles from './travaux.module.css';
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
+  const socialTitle = 'Travaux et artisans autour de Duras';
+  const description = 'Déposez gratuitement votre demande de travaux autour de Duras et recevez jusqu’à trois contacts de professionnels.';
+  const imageUrl = `${SITE_ORIGIN}/travaux/social-preview`;
+
   return {
     title: 'Travaux et artisans autour de Duras | Côte de Duras',
-    description: 'Déposez gratuitement votre demande de travaux autour de Duras et recevez jusqu’à trois contacts de professionnels.',
+    description,
+    openGraph: {
+      type: 'website',
+      siteName: 'Côte de Duras',
+      locale: 'fr_FR',
+      url: `${SITE_ORIGIN}/travaux`,
+      title: socialTitle,
+      description,
+      images: [{
+        url: imageUrl,
+        width: 1200,
+        height: 630,
+        type: 'image/png',
+        alt: 'Travaux et artisans — Déposez gratuitement votre projet autour de Duras',
+      }],
+    },
+    twitter: { card: 'summary_large_image', title: socialTitle, description, images: [imageUrl] },
     alternates: { canonical: '/travaux' },
     robots: { index: travauxEnabled() },
   };
