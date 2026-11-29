@@ -2,6 +2,12 @@ import {NextResponse,type NextRequest} from 'next/server';
 import {LOCALE_COOKIE} from './lib/i18n';
 
 export function proxy(request:NextRequest){
+ // Repair the legacy social share URL before handling language preferences.
+ if(/^\/travaux(?:%e2%81%a0%ef%bf%bc|\u2060\ufffc)\/?$/i.test(request.nextUrl.pathname)){
+  const destination=request.nextUrl.clone();
+  destination.pathname='/travaux';
+  return NextResponse.redirect(destination,308);
+ }
  const requested=request.nextUrl.pathname==='/travaux'?request.nextUrl.searchParams.get('lang'):null;
  const current=request.cookies.get(LOCALE_COOKIE)?.value;
  if(current==='nl'||current==='en'||current==='fr')return NextResponse.next();
