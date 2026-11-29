@@ -178,7 +178,7 @@ export default function Travaux({ enabled, communes, initialPanel, initialAccoun
   heroArt: ReactNode;
   contactDetails: ReactNode;
 }) {
-  const { locale } = useLanguage();
+  const { locale, setLocale } = useLanguage();
   const t = travauxCopy(locale);
   const copy = panels[locale];
   const intro = introCopy[locale];
@@ -397,6 +397,13 @@ export default function Travaux({ enabled, communes, initialPanel, initialAccoun
     finally { setBusy(false); }
   }
 
+  async function signOut() {
+    if (!auth) return;
+    const { error } = await auth.auth.signOut({ scope: 'local' });
+    if (error) throw error;
+    setLocale('fr');
+  }
+
   async function send(data: { action: string; [key: string]: unknown }, success: string) {
     if (!token) return;
     await run(async () => {
@@ -604,7 +611,7 @@ export default function Travaux({ enabled, communes, initialPanel, initialAccoun
     return <div className={styles.account}>
       <span>{userEmail}</span>
       <button type="button" className={styles.secondary} disabled={busy}
-        onClick={() => void run(async () => { await auth?.auth.signOut({ scope: 'local' }); })}>{t("Se déconnecter")}</button>
+        onClick={() => void run(signOut)}>{t("Se déconnecter")}</button>
     </div>;
   }
 
@@ -677,7 +684,7 @@ export default function Travaux({ enabled, communes, initialPanel, initialAccoun
         session ? <>
           <p>{t("Ce compte n’a pas accès à l’administration.")}</p>
           <button className={styles.secondary} type="button" disabled={busy}
-            onClick={() => void run(async () => { await auth?.auth.signOut({ scope: 'local' }); setPanel('admin'); })}>{t("Se déconnecter")}</button>
+            onClick={() => void run(async () => { await signOut(); setPanel('admin'); })}>{t("Se déconnecter")}</button>
         </> : auth && <AdminLogin auth={auth} />}
     </Card>}
     {panel === 'admin' && dashboard?.admin && passwordRecovery && auth && <Card title={t("Connexion à l’administration")}>
@@ -686,7 +693,7 @@ export default function Travaux({ enabled, communes, initialPanel, initialAccoun
     {panel === 'admin' && dashboard?.admin && token && !passwordRecovery && <>
       <div className={styles.account}><span>{userEmail}</span>
         <button type="button" className={styles.secondary} disabled={busy}
-          onClick={() => void run(async () => { await auth?.auth.signOut({ scope: 'local' }); })}>{t("Se déconnecter")}</button>
+          onClick={() => void run(signOut)}>{t("Se déconnecter")}</button>
       </div>
       {error && <p className={styles.error} role="alert">{travauxErrorText(error, locale)}</p>}
       {notice && <p className={styles.status} role="status">{notice}</p>}

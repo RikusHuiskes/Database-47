@@ -1,12 +1,14 @@
 import {NextResponse,type NextRequest} from 'next/server';
-import {LOCALE_COOKIE,localeFrom,startsNewLanguageVisit} from './lib/i18n';
+import {LOCALE_COOKIE} from './lib/i18n';
 
 export function proxy(request:NextRequest){
  const requested=request.nextUrl.pathname==='/travaux'?request.nextUrl.searchParams.get('lang'):null;
- const explicit=requested==='nl'||requested==='en'||requested==='fr';
  const current=request.cookies.get(LOCALE_COOKIE)?.value;
- if(explicit?current===requested:!startsNewLanguageVisit(request))return NextResponse.next();
- const locale=localeFrom(explicit?requested:null);
+ if(current==='nl'||current==='en'||current==='fr')return NextResponse.next();
+ if(requested!=='nl'&&requested!=='en'&&requested!=='fr')return NextResponse.next();
+ const destination=request.headers.get('sec-fetch-dest');
+ if(request.method!=='GET'||(destination?destination!=='document':!request.headers.get('accept')?.includes('text/html')))return NextResponse.next();
+ const locale=requested;
  // Replace only the language preference; leave sign-in and management cookies intact.
  const headers=new Headers(request.headers);
  const cookies=(headers.get('cookie')??'').split(';').filter(value=>value.trim()&&value.trim().split('=')[0]!==LOCALE_COOKIE);

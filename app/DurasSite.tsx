@@ -347,7 +347,7 @@ function sourceLabel(value?: string | null): string {
 }
 
 export default function DurasSite({newListingOnly=false,previewAdSamplesEnabled=false,campaignPreview=false,discoveryPreview=false}:{travauxEnabled?:boolean;newListingOnly?:boolean;previewAdSamplesEnabled?:boolean;campaignPreview?:boolean;discoveryPreview?:boolean}) {
-  const {locale,t}=useLanguage();
+  const {locale,t,setLocale}=useLanguage();
   const [discoveryMode,setDiscoveryMode]=useState<'events'|'food'|'shops'|'practical'|'all'>('events');
   const guideRequest=useRef(0);
   const [guideVisibleCounts,setGuideVisibleCounts]=useState<Record<string,number>>({});
@@ -999,6 +999,7 @@ export default function DurasSite({newListingOnly=false,previewAdSamplesEnabled=
     const { error: signOutError } = await supabase.auth.signOut();
     if (signOutError) setError("Uitloggen mislukt: " + signOutError.message);
     else {
+      setLocale('fr');
       setUser(null);
       setIsAdmin(false);
       setEvents([]);
