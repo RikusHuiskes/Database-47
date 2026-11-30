@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     const destination = "https://www.lenourrissat.com/table-dhote/en/";
     return [
-      ...["/c/table-d-hote", "/c/home", "/en"].map((source) => ({
+      ...["/c/table-d-hote", "/c/table-hote", "/c/home", "/en"].map((source) => ({
         source,
         destination,
         permanent: true,
