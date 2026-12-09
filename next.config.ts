@@ -2,21 +2,22 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   async redirects() {
-    const destination = "https://www.lenourrissat.com/table-dhote/en/";
     return [
-      ...["/c/table-d-hote", "/c/table-hote", "/c/home", "/en"].map((source) => ({
-        source,
-        destination,
-        permanent: true,
-      })),
       {
-        source: "/c/contact",
-        destination: "https://www.lenourrissat.com/#contact",
+        // Retired legacy CMS routes. Keep visitors on the current Côte de Duras site.
+        source: "/c/:path*",
+        destination: "https://www.cotededuras.com/",
         permanent: true,
       },
       {
-        source: "/c/de-start-van-een-nieuwe-missie/wendy-schram-en-rikus-huiskes",
-        destination: "https://www.lenourrissat.com/#hosts",
+        // Retired legacy English entry point and its former subpages.
+        source: "/en/:path*",
+        destination: "https://www.cotededuras.com/",
+        permanent: true,
+      },
+      {
+        source: "/en",
+        destination: "https://www.cotededuras.com/",
         permanent: true,
       },
     ];
